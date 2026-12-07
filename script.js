@@ -1,15 +1,16 @@
 // ==========================================
-// 1. GALAKSI, BINTANG & METEOR
+// 1. GALAKSI HD, BINTANG, METEOR & STARBURST
 // ==========================================
 const canvas = document.getElementById("galaxyCanvas");
 const ctx = canvas.getContext("2d");
-const beatFlash = document.getElementById("beatFlash");
+const beatPulse = document.getElementById("beatPulse");
 
 let w = 0;
 let h = 0;
 let dpr = 1;
 let stars = [];
 let meteors = [];
+let bursts = [];
 let energy = 0;
 
 function resize() {
@@ -24,80 +25,96 @@ function resize() {
 
 function makeStars() {
   resize();
-  const total = Math.floor((w * h) / 4800);
-  stars = Array.from({ length: Math.max(130, total) }, () => ({
+  const total = Math.floor((w * h) / 4500);
+  stars = Array.from({ length: Math.max(140, total) }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
-    r: Math.random() * 2 + 0.45,
-    vy: Math.random() * 0.22 + 0.05,
+    r: Math.random() * 2.1 + 0.5,
+    vy: Math.random() * 0.24 + 0.05,
     phase: Math.random() * Math.PI * 2,
-    twinkle: Math.random() * 0.04 + 0.015,
+    twinkle: Math.random() * 0.045 + 0.015,
     hue: [190, 225, 265, 310, 175][Math.floor(Math.random() * 5)],
-    cross: Math.random() > 0.84
+    cross: Math.random() > 0.82
   }));
 }
 
 function makeMeteor() {
   meteors.push({
-    x: Math.random() * w * 0.85,
+    x: Math.random() * w * 0.88,
     y: Math.random() * h * 0.35,
-    vx: 4.8 + Math.random() * 4,
-    vy: 2.5 + Math.random() * 2.4,
+    vx: 5.2 + Math.random() * 4.2,
+    vy: 2.7 + Math.random() * 2.5,
     alpha: 1,
-    fade: 0.02 + Math.random() * 0.014
+    fade: 0.019 + Math.random() * 0.012
   });
+}
+
+function spawnBurst(x, y, count = 14) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+    const speed = 1.5 + Math.random() * 3.4;
+    bursts.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: 1.7 + Math.random() * 2,
+      alpha: 1,
+      hue: [185, 265, 50, 315][i % 4]
+    });
+  }
 }
 
 function drawCross(x, y, size, alpha, hue) {
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha = alpha;
-  ctx.strokeStyle = `hsla(${hue}, 95%, 85%, 1)`;
-  ctx.lineWidth = 1.25;
+  ctx.strokeStyle = `hsla(${hue}, 96%, 86%, 1)`;
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.moveTo(-size * 2.5, 0);
-  ctx.lineTo(size * 2.5, 0);
-  ctx.moveTo(0, -size * 2.5);
-  ctx.lineTo(0, size * 2.5);
+  ctx.moveTo(-size * 2.6, 0);
+  ctx.lineTo(size * 2.6, 0);
+  ctx.moveTo(0, -size * 2.6);
+  ctx.lineTo(0, size * 2.6);
   ctx.stroke();
   ctx.restore();
 }
 
-function hitBeat(power = 0.75) {
+function hitBeat(power = 0.8) {
   energy = Math.max(energy, power);
-  beatFlash.classList.add("hit");
-  setTimeout(() => beatFlash.classList.remove("hit"), 180);
+  beatPulse.classList.add("active");
+  setTimeout(() => beatPulse.classList.remove("active"), 200);
 }
 
 function loopGalaxy() {
   ctx.clearRect(0, 0, w, h);
 
-  const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 16, w * 0.5, h * 0.45, Math.max(w, h) * 0.6);
-  grad.addColorStop(0, `rgba(139, 92, 246, ${0.14 + energy * 0.14})`);
-  grad.addColorStop(0.5, `rgba(34, 211, 238, ${0.07 + energy * 0.08})`);
-  grad.addColorStop(1, "rgba(4, 5, 18, 0)");
+  const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 18, w * 0.5, h * 0.45, Math.max(w, h) * 0.62);
+  grad.addColorStop(0, `rgba(139, 92, 246, ${0.16 + energy * 0.16})`);
+  grad.addColorStop(0.5, `rgba(34, 211, 238, ${0.08 + energy * 0.09})`);
+  grad.addColorStop(1, "rgba(3, 5, 18, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
   for (const s of stars) {
-    s.y += s.vy * (1 + energy * 1.5);
-    if (s.y > h + 10) {
-      s.y = -10;
+    s.y += s.vy * (1 + energy * 1.6);
+    if (s.y > h + 12) {
+      s.y = -12;
       s.x = Math.random() * w;
     }
     s.phase += s.twinkle;
     const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
     if (s.cross) {
-      drawCross(s.x, s.y, s.r * 1.35, a * 0.85, s.hue);
+      drawCross(s.x, s.y, s.r * 1.4, a * 0.9, s.hue);
     } else {
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r * (1 + energy * 0.25), 0, Math.PI * 2);
-      ctx.fillStyle = `hsla(${s.hue}, 92%, 85%, ${a})`;
+      ctx.fillStyle = `hsla(${s.hue}, 94%, 86%, ${a})`;
       ctx.fill();
     }
   }
 
-  if (Math.random() < 0.015) makeMeteor();
+  if (Math.random() < 0.018) makeMeteor();
 
   for (let i = meteors.length - 1; i >= 0; i--) {
     const m = meteors[i];
@@ -110,20 +127,40 @@ function loopGalaxy() {
     }
     ctx.save();
     ctx.globalAlpha = m.alpha;
-    const tail = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 8, m.y - m.vy * 8);
+    const tail = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 9, m.y - m.vy * 9);
     tail.addColorStop(0, "#ffffff");
     tail.addColorStop(0.45, "#67e8f9");
     tail.addColorStop(1, "rgba(168, 85, 247, 0)");
     ctx.strokeStyle = tail;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(m.x, m.y);
-    ctx.lineTo(m.x - m.vx * 8, m.y - m.vy * 8);
+    ctx.lineTo(m.x - m.vx * 9, m.y - m.vy * 9);
     ctx.stroke();
     ctx.restore();
   }
 
-  energy *= 0.91;
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i];
+    b.x += b.vx;
+    b.y += b.vy;
+    b.vx *= 0.96;
+    b.vy *= 0.96;
+    b.alpha -= 0.025;
+    if (b.alpha <= 0) {
+      bursts.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = b.alpha;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${b.hue}, 95%, 82%, 1)`;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  energy *= 0.9;
   requestAnimationFrame(loopGalaxy);
 }
 
@@ -132,26 +169,29 @@ makeStars();
 loopGalaxy();
 
 // ==========================================
-// 2. LIRIK, TEMPO & EFEK ZOOM KAMERA ALA REFERENSI
+// 2. KALIBRASI WAKTU & TEMPO LIRIK (lagu1.mp3)
 // ==========================================
-const STEPS = [
+// Ubah AUDIO_OFFSET (detik) kalau intro lagu1.mp3 punya jeda awal atau potongan berbeda
+const AUDIO_OFFSET = 0.0;
+
+const RAW_STEPS = [
   {
-    time: 0.9,
-    duration: 1.8,
+    time: 0.85,
+    duration: 1.65,
     text: "// Look at me now, I'm falling",
     tokens: [{ type: "comment", value: "// Look at me now, I'm falling" }],
     ovals: ["me"],
     wavies: [],
-    shake: "light",
-    zoomStart: 1.38,
-    zoomEnd: 1.62,
-    panTrack: 0.65,
+    heavyShake: false,
+    zoomStart: 1.45,
+    zoomEnd: 1.92,
+    panTrack: 0.72,
     status: 'status: "falling" // look.at(me, now)',
     ac: ['"me"', '"now"']
   },
   {
-    time: 3.6,
-    duration: 2.2,
+    time: 3.5,
+    duration: 2.05,
     text: "i.cant(even.talk()), still.stuttering();",
     tokens: [
       { type: "fn", value: "i.cant" },
@@ -163,16 +203,16 @@ const STEPS = [
     ],
     ovals: [],
     wavies: ["still.stuttering"],
-    shake: "light",
-    zoomStart: 1.45,
-    zoomEnd: 1.72,
-    panTrack: 0.72,
+    heavyShake: true,
+    zoomStart: 1.55,
+    zoomEnd: 2.08,
+    panTrack: 0.78,
     status: "speech.stutter = true // cant.even(talk)",
     ac: ['"cant"', '"can\'t"']
   },
   {
-    time: 6.8,
-    duration: 2.0,
+    time: 6.65,
+    duration: 1.85,
     text: 'this.ground.im("on", it.keeps.shaking());',
     tokens: [
       { type: "kw", value: "this" },
@@ -186,16 +226,16 @@ const STEPS = [
     ],
     ovals: ["ground"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.52,
-    zoomEnd: 1.78,
-    panTrack: 0.75,
+    heavyShake: true,
+    zoomStart: 1.64,
+    zoomEnd: 2.16,
+    panTrack: 0.8,
     status: 'ground.shake("on") // keeps.shaking()',
     ac: ['"on"', '"shaking"']
   },
   {
-    time: 9.2,
-    duration: 1.6,
+    time: 9.05,
+    duration: 1.5,
     text: '["oh", "oh", "oh"].now();',
     tokens: [
       { type: "punct", value: "[" },
@@ -210,16 +250,16 @@ const STEPS = [
     ],
     ovals: [],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.48,
-    zoomEnd: 1.68,
-    panTrack: 0.62,
+    heavyShake: true,
+    zoomStart: 1.54,
+    zoomEnd: 2.0,
+    panTrack: 0.7,
     status: "> oh(); oh(); oh(); -> now()",
     ac: ['"oh"', '"now"']
   },
   {
-    time: 11.8,
-    duration: 1.4,
+    time: 11.65,
+    duration: 1.3,
     text: 'all.I.wanna.be("yeah");',
     tokens: [
       { type: "fn", value: "all.I.wanna." },
@@ -230,16 +270,16 @@ const STEPS = [
     ],
     ovals: ["be", "yeah"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.56,
-    zoomEnd: 1.82,
-    panTrack: 0.7,
+    heavyShake: true,
+    zoomStart: 1.65,
+    zoomEnd: 2.2,
+    panTrack: 0.76,
     status: 'wish.set("somebody to you") // chorus',
     ac: ['"yeah"', '"wanna.be"']
   },
   {
-    time: 13.4,
-    duration: 1.6,
+    time: 13.25,
+    duration: 1.45,
     text: 'all.I.ever.wanna.be("yeah", "yeah");',
     tokens: [
       { type: "fn", value: "all.I.ever.wanna." },
@@ -252,16 +292,16 @@ const STEPS = [
     ],
     ovals: ["be"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.58,
-    zoomEnd: 1.84,
-    panTrack: 0.74,
+    heavyShake: true,
+    zoomStart: 1.68,
+    zoomEnd: 2.24,
+    panTrack: 0.8,
     status: 'wish.confirm("yeah", "yeah") // chorus',
     ac: ['"yeah"', '"ever"']
   },
   {
-    time: 15.3,
-    duration: 1.5,
+    time: 15.15,
+    duration: 1.35,
     text: 'is.somebody.to("you");',
     tokens: [
       { type: "fn", value: "is.somebody.to" },
@@ -271,44 +311,44 @@ const STEPS = [
     ],
     ovals: ["you"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.6,
-    zoomEnd: 1.86,
-    panTrack: 0.68,
+    heavyShake: true,
+    zoomStart: 1.7,
+    zoomEnd: 2.28,
+    panTrack: 0.75,
     status: "> is(somebody).to(you) // ?",
     ac: ['"somebody"', '"you"']
   },
   {
-    time: 17.2,
-    duration: 1.9,
+    time: 17.05,
+    duration: 1.8,
     text: "// All I wanna be, yeah, all I ever wanna be",
     tokens: [{ type: "comment", value: "// All I wanna be, yeah, all I ever wanna be" }],
     ovals: ["be", "yeah"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.44,
-    zoomEnd: 1.68,
-    panTrack: 0.75,
+    heavyShake: true,
+    zoomStart: 1.52,
+    zoomEnd: 2.04,
+    panTrack: 0.8,
     status: "> repeat: all.I.wanna.be // yeah",
     ac: ['"yeah"', '"wanna"']
   },
   {
-    time: 19.6,
-    duration: 1.8,
+    time: 19.45,
+    duration: 1.7,
     text: '// yeah, yeah — is somebody to "you"',
     tokens: [{ type: "comment", value: '// yeah, yeah — is somebody to "you"' }],
     ovals: ["you"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.52,
-    zoomEnd: 1.76,
-    panTrack: 0.7,
+    heavyShake: true,
+    zoomStart: 1.6,
+    zoomEnd: 2.15,
+    panTrack: 0.76,
     status: "> is(somebody).to(you) // hope++",
     ac: ['"you"', '"somebody"']
   },
   {
-    time: 23.0,
-    duration: 1.9,
+    time: 22.85,
+    duration: 1.8,
     text: '"everybody".tryna.be(a.billionaire);',
     tokens: [
       { type: "str", value: '"everybody"' },
@@ -320,16 +360,16 @@ const STEPS = [
     ],
     ovals: [],
     wavies: ["billionaire"],
-    shake: "light",
-    zoomStart: 1.46,
-    zoomEnd: 1.7,
-    panTrack: 0.72,
+    heavyShake: false,
+    zoomStart: 1.54,
+    zoomEnd: 2.08,
+    panTrack: 0.78,
     status: "> everybody.tryna(be: billionaire)",
     ac: ['"billionaire"', '"everybody"']
   },
   {
-    time: 25.8,
-    duration: 2.0,
+    time: 25.6,
+    duration: 1.9,
     text: 'but(every.time, I.look(at(you), I.just("dont", care)));',
     tokens: [
       { type: "kw", value: "but" },
@@ -351,16 +391,16 @@ const STEPS = [
     ],
     ovals: ["you"],
     wavies: ["care"],
-    shake: "light",
-    zoomStart: 1.5,
-    zoomEnd: 1.76,
-    panTrack: 0.76,
+    heavyShake: true,
+    zoomStart: 1.58,
+    zoomEnd: 2.15,
+    panTrack: 0.82,
     status: "> look(you) -> care = 0 // just dont",
     ac: ['"dont"', '"don\'t"']
   },
   {
-    time: 28.4,
-    duration: 1.4,
+    time: 28.25,
+    duration: 1.3,
     text: 'cuz all.I.wanna.be("yeah");',
     tokens: [
       { type: "kw", value: "cuz " },
@@ -372,16 +412,16 @@ const STEPS = [
     ],
     ovals: ["be"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.54,
-    zoomEnd: 1.78,
-    panTrack: 0.68,
+    heavyShake: true,
+    zoomStart: 1.62,
+    zoomEnd: 2.18,
+    panTrack: 0.75,
     status: "> all.I.wanna.be -> yeah",
     ac: ['"yeah"', '"wanna"']
   },
   {
-    time: 30.1,
-    duration: 1.5,
+    time: 29.9,
+    duration: 1.4,
     text: 'all.I.ever.wanna.be("yeah", "yeah");',
     tokens: [
       { type: "fn", value: "all.I.ever.wanna." },
@@ -394,16 +434,16 @@ const STEPS = [
     ],
     ovals: ["be"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.58,
-    zoomEnd: 1.82,
-    panTrack: 0.74,
+    heavyShake: true,
+    zoomStart: 1.66,
+    zoomEnd: 2.22,
+    panTrack: 0.8,
     status: "> all.I.ever.wanna.be -> yeah, yeah",
     ac: ['"yeah"', '"ever"']
   },
   {
-    time: 31.8,
-    duration: 1.5,
+    time: 31.65,
+    duration: 1.45,
     text: 'is.somebody.to("you");',
     tokens: [
       { type: "fn", value: "is.somebody.to" },
@@ -413,19 +453,24 @@ const STEPS = [
     ],
     ovals: ["you"],
     wavies: [],
-    shake: "heavy",
-    zoomStart: 1.62,
-    zoomEnd: 1.88,
-    panTrack: 0.65,
+    heavyShake: true,
+    zoomStart: 1.72,
+    zoomEnd: 2.3,
+    panTrack: 0.72,
     status: "> somebody.to(you) = true // you!",
     ac: ['"you"', '"somebody"']
   }
 ];
 
+const STEPS = RAW_STEPS.map((s) => ({
+  ...s,
+  time: Math.max(0, s.time + AUDIO_OFFSET)
+}));
+
 const linesList = document.getElementById("linesList");
 const cameraRig = document.getElementById("cameraRig");
 const statusMsg = document.getElementById("statusMsg");
-const stepCounter = document.getElementById("stepCounter");
+const stepBadge = document.getElementById("stepBadge");
 const acBox = document.getElementById("acBox");
 const acFirst = document.getElementById("acFirst");
 const acSecond = document.getElementById("acSecond");
@@ -442,8 +487,18 @@ let clock = 0;
 let playing = false;
 let prevNow = performance.now();
 
-const cam = { x: 0, y: 0, scale: 1.45 };
-const goal = { x: 0, y: 0, scale: 1.45 };
+const cam = { x: 0, y: 0, scale: 1.5 };
+const goal = { x: 0, y: 0, scale: 1.5 };
+
+function triggerShake(type) {
+  cameraRig.classList.remove("shake-beat", "shake-key");
+  void cameraRig.offsetWidth;
+  if (type === "beat") {
+    cameraRig.classList.add("shake-beat");
+  } else {
+    cameraRig.classList.add("shake-key");
+  }
+}
 
 function buildRows() {
   linesList.innerHTML = "";
@@ -498,7 +553,13 @@ function decorateChunk(chunk, step, done) {
       wrap.className = "oval-wrap";
       wrap.textContent = part;
       if (isWavy) wrap.classList.add("wavy-err");
-      if (done) wrap.appendChild(makeOvalSvg());
+      if (done) {
+        wrap.appendChild(makeOvalSvg());
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          spawnBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 14);
+        }
+      }
       frag.appendChild(wrap);
     } else if (isWavy) {
       const wSpan = document.createElement("span");
@@ -512,7 +573,6 @@ function decorateChunk(chunk, step, done) {
   return frag;
 }
 
-// Hitung posisi zoom & pan kamera mengikuti kursor seperti di video referensi
 function computeCameraGoal(stepIdx, charCount, totalLen) {
   const item = rows[stepIdx];
   const step = STEPS[stepIdx];
@@ -522,18 +582,15 @@ function computeCameraGoal(stepIdx, charCount, totalLen) {
   const stageH = window.innerHeight;
   const progress = totalLen > 0 ? Math.min(1, charCount / totalLen) : 0;
 
-  // Zoom perlahan membesar dari zoomStart ke zoomEnd saat baris berjalan
   const zoom = step.zoomStart + (step.zoomEnd - step.zoomStart) * progress;
-
-  const rowHeight = 58; // 44px + 14px gap
+  const rowHeight = 58;
   const rowCenterLocal = 124 + stepIdx * rowHeight + 22;
 
   const caretEl = item.textEl.querySelector(".caret");
-  const caretOffset = caretEl ? caretEl.offsetLeft : charCount * 13;
+  const caretOffset = caretEl ? caretEl.offsetLeft : charCount * 13.5;
 
-  // Geser horizontal & vertikal lembut sehingga kursor/kata aktif selalu berada di area pandang
-  const focusX = 76 + caretOffset * (step.panTrack || 0.7);
-  const targetScreenX = Math.min(stageW * 0.42, Math.max(150, stageW * 0.28));
+  const focusX = 72 + caretOffset * (step.panTrack || 0.75);
+  const targetScreenX = Math.min(stageW * 0.42, Math.max(160, stageW * 0.28));
   const targetScreenY = stageH * 0.46;
 
   goal.scale = zoom;
@@ -541,7 +598,7 @@ function computeCameraGoal(stepIdx, charCount, totalLen) {
   goal.y = targetScreenY - rowCenterLocal * zoom;
 
   if (!acBox.classList.contains("hidden")) {
-    const popupX = Math.max(32, Math.min(stageW * 0.45, 36 + caretOffset));
+    const popupX = Math.max(32, Math.min(stageW * 0.46, 36 + caretOffset));
     const popupY = stepIdx * rowHeight + 44;
     acBox.style.transform = `translate3d(${popupX}px, ${popupY}px, 0)`;
   }
@@ -573,13 +630,14 @@ function renderChars(stepIdx, count) {
   computeCameraGoal(stepIdx, count, step.text.length);
 }
 
+// Ritme ketikan selaras dengan durasi tiap baris dan aksen ketukan
 function getCharDelay(step, idx) {
   const len = Math.max(1, step.text.length);
   const ms = ((step.duration || 1.6) * 1000) / len;
   const ch = step.text[idx - 1] || "";
-  if (ch === " " || ch === ",") return Math.max(30, ms * 1.4);
-  if (ch === "." || ch === ";") return Math.max(38, ms * 1.6);
-  return Math.max(20, Math.min(95, ms * (0.85 + Math.random() * 0.3)));
+  if (ch === " " || ch === ",") return Math.max(34, ms * 1.48);
+  if (ch === "." || ch === ";") return Math.max(42, ms * 1.65);
+  return Math.max(22, Math.min(100, ms * (0.86 + Math.random() * 0.28)));
 }
 
 function runStep(idx) {
@@ -593,19 +651,11 @@ function runStep(idx) {
   });
 
   const step = STEPS[idx];
-
-  cameraRig.classList.remove("shake-light", "shake-heavy");
-  void cameraRig.offsetWidth;
-  if (step.shake === "heavy") {
-    cameraRig.classList.add("shake-heavy");
-    hitBeat(0.95);
-  } else if (step.shake === "light") {
-    cameraRig.classList.add("shake-light");
-    hitBeat(0.55);
-  }
+  triggerShake("beat");
+  hitBeat(step.heavyShake ? 1.0 : 0.65);
 
   statusMsg.textContent = step.status;
-  stepCounter.textContent = String(idx + 1);
+  stepBadge.textContent = String(idx + 1);
 
   if (step.ac && step.ac.length >= 2) {
     acFirst.textContent = step.ac[0];
@@ -622,14 +672,18 @@ function runStep(idx) {
     if (activeIdx !== idx) return;
     currentChars += 1;
     renderChars(idx, currentChars);
-    if (currentChars % 10 === 0) hitBeat(0.24);
+
+    if (currentChars % 6 === 0) {
+      triggerShake("key");
+      hitBeat(0.32);
+    }
 
     if (currentChars < step.text.length) {
       typeTimeout = setTimeout(nextChar, getCharDelay(step, currentChars));
     } else {
       setTimeout(() => {
         if (activeIdx === idx) acBox.classList.add("hidden");
-      }, 600);
+      }, 650);
     }
   };
 
@@ -682,8 +736,8 @@ function tick(now) {
   const dt = Math.min(0.05, (now - prevNow) / 1000);
   prevNow = now;
 
-  // Interpolasi halus berkelanjutan agar zoom & pan kamera mengalir mulus tanpa patah
-  const smooth = 1 - Math.exp(-6.2 * dt);
+  // Glide halus berkelanjutan agar peralihan kamera mulus dan tidak patah
+  const smooth = 1 - Math.exp(-5.0 * dt);
   cam.x += (goal.x - cam.x) * smooth;
   cam.y += (goal.y - cam.y) * smooth;
   cam.scale += (goal.scale - cam.scale) * smooth;
