@@ -3,69 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Galaxy Beat Code — lagu1.mp3</title>
+  <title>Galaxy Kinetic Code — lagu1.mp3</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="app" class="fullscreen-stage">
-    <!-- Latar Galaksi Penuh Layar -->
+  <div id="app" class="galaxy-stage">
+    <!-- Kanvas Galaksi & Partikel -->
     <canvas id="galaxyCanvas"></canvas>
-    <div class="nebula-layer"></div>
-    <div class="aurora-ribbon"></div>
-    <div class="warp-flash" id="warpFlash"></div>
-    <div class="vignette-layer"></div>
-    <div class="scanline-layer"></div>
+    <div class="nebula-glow"></div>
+    <div class="beat-flash" id="beatFlash"></div>
+    <div class="vignette"></div>
+    <div class="scanlines"></div>
 
-    <!-- Audio -->
+    <!-- Musik Lokal -->
     <audio id="bgMusic" src="lagu1.mp3" preload="auto"></audio>
 
-    <!-- Kontrol Atas Minimalis -->
-    <div class="hud-top" id="hudTop">
-      <button id="playBtn" class="hud-btn" type="button">▶ Putar lagu1.mp3</button>
-      <button id="restartBtn" class="hud-btn ghost" type="button">↻ Ulang</button>
-      <span id="timeBadge" class="hud-badge">00:00</span>
+    <!-- Kontrol Atas -->
+    <div class="top-bar">
+      <button id="playBtn" class="ctrl-btn" type="button">▶ Putar lagu1.mp3</button>
+      <button id="restartBtn" class="ctrl-btn ghost" type="button">↻ Ulang</button>
+      <span id="timeReadout" class="time-pill">00:00</span>
     </div>
 
-    <!-- Panggung Kamera 3D (Mengikuti Kursor & Baris Aktif Secara Halus) -->
-    <div class="camera-perspective">
+    <!-- Panggung Kamera Close-Up Sinematik -->
+    <div class="camera-stage">
       <div id="cameraRig" class="camera-rig">
-        <div class="editor-shell">
-          <!-- Tab Bar -->
-          <div class="tab-bar">
-            <div class="tab-pill">
-              <span class="planet-core"></span>
-              <span class="file-name">somebody_to_you.galaxy.js</span>
-              <span class="tab-close">×</span>
-            </div>
+        <div class="tab-header">
+          <div class="file-tab">
+            <span class="star-badge">✦</span>
+            <span>somebody_to_you.js</span>
+            <span class="tab-x">×</span>
           </div>
+        </div>
 
-          <!-- Area Kode Lirik -->
-          <div id="codeViewport" class="code-viewport">
-            <div id="linesContainer" class="lines-container"></div>
+        <div id="codeField" class="code-field">
+          <div id="linesTrack" class="lines-track"></div>
 
-            <!-- Autocomplete Popup (Menempel Dinamis di Dekat Kursor) -->
-            <div id="autocompleteBox" class="autocomplete-box hidden">
-              <div class="ac-item active">
-                <span class="ac-tag">ab</span>
-                <span id="acPrimary">"cant"</span>
-              </div>
-              <div class="ac-item">
-                <span class="ac-tag">ab</span>
-                <span id="acSecondary">"can't"</span>
-              </div>
+          <!-- Popup Autocomplete Seperti Referensi -->
+          <div id="acPopup" class="ac-popup hidden">
+            <div class="ac-row selected">
+              <span class="ac-badge">ab</span>
+              <span id="acTop">"cant"</span>
+            </div>
+            <div class="ac-row">
+              <span class="ac-badge">ab</span>
+              <span id="acBot">"can't"</span>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Console / Status Bar Bawah -->
-    <div class="status-bar">
-      <div class="status-left">
-        <span class="status-chevron">&gt;</span>
-        <span id="statusText" class="status-text">status: "falling" // look.at(me, now)</span>
+    <!-- Status Bar Bawah -->
+    <div class="bottom-console">
+      <div class="console-left">
+        <span class="console-arrow">&gt;</span>
+        <span id="consoleMsg" class="console-msg">status: "falling" // look.at(me, now)</span>
       </div>
-      <div id="stepBadge" class="status-counter">1</div>
+      <div id="stepNum" class="step-pill">1</div>
     </div>
   </div>
 
