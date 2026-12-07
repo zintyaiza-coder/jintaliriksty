@@ -1,0 +1,485 @@
+:root {
+  --bg-space: #040510;
+  --accent-cyan: #67e8f9;
+  --accent-violet: #c084fc;
+  --accent-indigo: #818cf8;
+  --accent-gold: #fde047;
+  --accent-pink: #f472b6;
+  --accent-rose: #fb7185;
+  --cursor-color: #fef08a;
+  --bar-bg: rgba(14, 18, 44, 0.72);
+  --bar-border: rgba(129, 140, 248, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-space);
+  color: #f8fafc;
+  font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portrait-stage {
+  position: relative;
+  width: min(100vw, 450px);
+  height: min(100vh, 860px);
+  background: radial-gradient(circle at 50% 22%, #171c47 0%, #080a1d 60%, #03040c 100%);
+  border: 1px solid rgba(139, 92, 246, 0.24);
+  border-radius: 18px;
+  box-shadow: 0 0 90px rgba(99, 102, 241, 0.24), inset 0 0 95px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+
+@media (max-width: 500px) {
+  .portrait-stage {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+  }
+}
+
+#galaxyCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.nebula-layer {
+  position: absolute;
+  inset: -25%;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 24% 25%, rgba(124, 58, 237, 0.36), transparent 46%),
+    radial-gradient(circle at 78% 58%, rgba(14, 165, 233, 0.26), transparent 50%),
+    radial-gradient(circle at 45% 84%, rgba(192, 132, 252, 0.2), transparent 45%);
+  filter: blur(28px);
+  animation: nebulaFloat 16s ease-in-out infinite alternate;
+}
+
+@keyframes nebulaFloat {
+  0% {
+    transform: translate3d(-2%, -2%, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(3%, 1.5%, 0) scale(1.07) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(-2%, 3%, 0) scale(1.04) rotate(-2deg);
+  }
+}
+
+.warp-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at center, rgba(103, 232, 249, 0.22), rgba(168, 85, 247, 0.14) 55%, transparent 80%);
+  transition: opacity 0.28s ease-out;
+}
+
+.warp-flash.beat-hit {
+  opacity: 1;
+}
+
+.vignette-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 46%, rgba(2, 3, 12, 0.8) 100%);
+}
+
+.scanline-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.15;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* HUD Atas */
+.hud-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-btn {
+  background: rgba(20, 26, 66, 0.82);
+  color: #f0f9ff;
+  border: 1px solid rgba(103, 232, 249, 0.48);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.hud-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(49, 46, 129, 0.9);
+  box-shadow: 0 0 18px rgba(103, 232, 249, 0.35);
+}
+
+.hud-btn.ghost {
+  border-color: rgba(165, 180, 252, 0.28);
+  color: #c7d2fe;
+}
+
+.hud-badge {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--accent-cyan);
+  background: rgba(9, 13, 34, 0.78);
+  border: 1px solid rgba(103, 232, 249, 0.28);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Kamera Otomatis + Efek Getar */
+.camera-rig {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  padding: 62px 16px 78px;
+  transform-origin: center center;
+  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.camera-rig.shake-light {
+  animation: shakeLight 0.24s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.camera-rig.shake-heavy {
+  animation: shakeHeavy 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shakeLight {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -3px 1.5px; }
+  50% { translate: 3px -1.5px; }
+  75% { translate: -2px -1px; }
+}
+
+@keyframes shakeHeavy {
+  0%, 100% { translate: 0 0 rotate(0deg); }
+  20% { translate: -6px 3.5px rotate(-0.55deg); }
+  40% { translate: 6px -3.5px rotate(0.55deg); }
+  60% { translate: -4.5px -2.5px rotate(-0.35deg); }
+  80% { translate: 4px 2.5px rotate(0.25deg); }
+}
+
+.editor-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tab File Kosmik */
+.tab-bar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.5), rgba(14, 165, 233, 0.3));
+  border: 1px solid rgba(167, 139, 250, 0.5);
+  box-shadow: 0 8px 26px rgba(99, 102, 241, 0.32);
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+
+.planet-core {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff, var(--accent-cyan) 55%, #6366f1);
+  box-shadow: 0 0 10px var(--accent-cyan);
+}
+
+.tab-close {
+  opacity: 0.7;
+  font-size: 14px;
+}
+
+/* Area Baris Kode Lirik */
+.code-viewport {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 46px);
+  overflow: hidden;
+}
+
+.lines-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 4px 150px;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.code-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 16.5px;
+  line-height: 1.42;
+  white-space: nowrap;
+  transition:
+    filter 0.38s ease,
+    opacity 0.38s ease,
+    transform 0.38s ease,
+    background 0.3s ease;
+}
+
+.code-line.inactive {
+  filter: blur(2.6px);
+  opacity: 0.34;
+  transform: scale(0.985);
+}
+
+.code-line.active {
+  filter: blur(0px);
+  opacity: 1;
+  transform: scale(1.02);
+  background: linear-gradient(90deg, rgba(129, 140, 248, 0.16), rgba(34, 211, 238, 0.05), transparent 90%);
+  box-shadow: -3px 0 0 var(--accent-cyan);
+}
+
+.line-num {
+  width: 26px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.55);
+  user-select: none;
+}
+
+.line-content {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Syntax Colors */
+.tok-comment {
+  color: #a5b4fc;
+  font-style: italic;
+}
+
+.tok-fn {
+  color: #7dd3fc;
+}
+
+.tok-str {
+  color: #fde047;
+}
+
+.tok-kw {
+  color: #e879f9;
+}
+
+.tok-punct {
+  color: #cbd5e1;
+}
+
+/* Lingkaran Tulisan Tangan (Focus Ring) */
+.ring-wrap {
+  position: relative;
+  display: inline-block;
+  padding: 0 3px;
+  z-index: 2;
+}
+
+.ring-svg {
+  position: absolute;
+  inset: -4px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}
+
+.ring-svg path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  filter: drop-shadow(0 0 6px rgba(103, 232, 249, 0.9));
+  animation: drawRing 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawRing {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Garis Merah Bergelombang */
+.wavy-line {
+  text-decoration: underline wavy var(--accent-rose);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+/* Kursor Ketik */
+.typing-cursor {
+  display: inline-block;
+  width: 9.5px;
+  height: 21px;
+  margin-left: 2px;
+  background: var(--cursor-color);
+  box-shadow: 0 0 12px var(--cursor-color), 0 0 22px rgba(254, 240, 138, 0.65);
+  border-radius: 2px;
+  animation: blinkCursor 0.72s steps(1) infinite;
+}
+
+@keyframes blinkCursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+/* Autocomplete Box */
+.autocomplete-box {
+  position: absolute;
+  left: 96px;
+  top: 120px;
+  z-index: 18;
+  min-width: 150px;
+  background: rgba(16, 21, 56, 0.94);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  border-radius: 9px;
+  padding: 5px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), 0 0 18px rgba(129, 140, 248, 0.3);
+  backdrop-filter: blur(12px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.autocomplete-box.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.97);
+}
+
+.ac-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.ac-item.active {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.38), rgba(34, 211, 238, 0.22));
+  color: #ffffff;
+}
+
+.ac-tag {
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(103, 232, 249, 0.16);
+  color: var(--accent-cyan);
+}
+
+/* Console / Status Bar Bawah */
+.status-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: var(--bar-bg);
+  border: 1px solid var(--bar-border);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58);
+}
+
+.status-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.status-chevron {
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+.status-text {
+  font-size: 12px;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-counter {
+  flex-shrink: 0;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+}
