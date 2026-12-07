@@ -3,53 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Galaxy Zoom Lyric Code — lagu1.mp3</title>
+  <title>jntaliksky — Galaxy Lyric Motion</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="app" class="galaxy-viewport">
-    <!-- Latar Galaksi Penuh Layar -->
+  <div id="app" class="galaxy-stage">
+    <!-- Kanvas Galaksi, Bintang & Meteor -->
     <canvas id="galaxyCanvas"></canvas>
     <div class="nebula-layer"></div>
-    <div class="beat-flash" id="beatFlash"></div>
+    <div class="beat-pulse" id="beatPulse"></div>
     <div class="vignette-layer"></div>
-    <div class="scanline-layer"></div>
 
     <!-- Audio Lokal -->
     <audio id="bgMusic" src="lagu1.mp3" preload="auto"></audio>
 
     <!-- Kontrol Atas -->
     <div class="hud-top">
-      <button id="playBtn" class="hud-btn" type="button">▶ Putar lagu1.mp3</button>
+      <button id="playBtn" class="hud-btn" type="button">▶ Jeda / Putar</button>
       <button id="restartBtn" class="hud-btn ghost" type="button">↻ Ulang</button>
       <span id="timeBadge" class="hud-badge">00:00</span>
     </div>
 
-    <!-- Kamera Zoom & Pan Mengikuti Kursor -->
-    <div class="camera-stage">
+    <!-- Panggung Kamera Zoom + Pan + Shake -->
+    <div class="camera-viewport">
       <div id="cameraRig" class="camera-rig">
-        <div class="editor-content">
-          <div class="tab-bar">
-            <div class="file-tab">
-              <span class="star-dot">✦</span>
-              <span>somebody_to_you.js</span>
-              <span class="tab-close">×</span>
-            </div>
+        <div class="tab-bar">
+          <div class="file-tab">
+            <span class="planet-icon">✦</span>
+            <span>somebody_to_you.js</span>
+            <span class="tab-x">×</span>
           </div>
+        </div>
 
-          <div id="codeArea" class="code-area">
-            <div id="linesList" class="lines-list"></div>
+        <div id="codeArea" class="code-area">
+          <div id="linesList" class="lines-list"></div>
 
-            <!-- Popup Autocomplete -->
-            <div id="acBox" class="ac-box hidden">
-              <div class="ac-item active">
-                <span class="ac-tag">ab</span>
-                <span id="acFirst">"cant"</span>
-              </div>
-              <div class="ac-item">
-                <span class="ac-tag">ab</span>
-                <span id="acSecond">"can't"</span>
-              </div>
+          <!-- Popup Autocomplete -->
+          <div id="acBox" class="ac-box hidden">
+            <div class="ac-row active">
+              <span class="ac-tag">ab</span>
+              <span id="acFirst">"cant"</span>
+            </div>
+            <div class="ac-row">
+              <span class="ac-tag">ab</span>
+              <span id="acSecond">"can't"</span>
             </div>
           </div>
         </div>
@@ -62,7 +59,7 @@
         <span class="status-chevron">&gt;</span>
         <span id="statusMsg" class="status-msg">status: "falling" // look.at(me, now)</span>
       </div>
-      <div id="stepCounter" class="step-badge">1</div>
+      <div id="stepBadge" class="step-badge">1</div>
     </div>
   </div>
 
