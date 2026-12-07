@@ -3,35 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>jntaliksky — Galaxy Lyric Motion</title>
+  <title>Galaxy Lyric Code — lagu1.mp3</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="app" class="galaxy-stage">
-    <!-- Kanvas Galaksi, Bintang & Meteor -->
+    <!-- Background Galaksi Ramai & Berwarna -->
     <canvas id="galaxyCanvas"></canvas>
-    <div class="nebula-layer"></div>
-    <div class="beat-pulse" id="beatPulse"></div>
+    <div class="nebula-colorful"></div>
+    <div class="bokeh-layer"></div>
     <div class="vignette-layer"></div>
+    <div class="scanline-layer"></div>
 
     <!-- Audio Lokal -->
     <audio id="bgMusic" src="lagu1.mp3" preload="auto"></audio>
 
     <!-- Kontrol Atas -->
     <div class="hud-top">
-      <button id="playBtn" class="hud-btn" type="button">▶ Jeda / Putar</button>
+      <button id="playBtn" class="hud-btn" type="button">▶ Putar lagu1.mp3</button>
       <button id="restartBtn" class="hud-btn ghost" type="button">↻ Ulang</button>
       <span id="timeBadge" class="hud-badge">00:00</span>
     </div>
 
-    <!-- Panggung Kamera Zoom + Pan + Shake -->
+    <!-- Panggung Kamera (Hanya Menggerakkan Area Editor, Bukan Bar Bawah) -->
     <div class="camera-viewport">
       <div id="cameraRig" class="camera-rig">
         <div class="tab-bar">
           <div class="file-tab">
-            <span class="planet-icon">✦</span>
+            <span class="star-icon">✦</span>
             <span>somebody_to_you.js</span>
-            <span class="tab-x">×</span>
+            <span class="tab-close">×</span>
           </div>
         </div>
 
@@ -53,8 +54,8 @@
       </div>
     </div>
 
-    <!-- Status Bar Bawah -->
-    <div class="status-bar">
+    <!-- Console / Status Bar Bawah (Diam, Rapi & Tidak Ikut Getar) -->
+    <div class="status-bar" id="statusBar">
       <div class="status-left">
         <span class="status-chevron">&gt;</span>
         <span id="statusMsg" class="status-msg">status: "falling" // look.at(me, now)</span>
