@@ -1,8 +1,9 @@
 :root {
-  --bg-space: #030512;
+  --bg-space: #050514;
   --cyan: #67e8f9;
   --violet: #c084fc;
-  --indigo: #818cf8;
+  --pink: #f472b6;
+  --blue: #60a5fa;
   --gold: #fde047;
   --rose: #fb7185;
   --cursor: #fef08a;
@@ -29,10 +30,11 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
-  background: radial-gradient(circle at 50% 42%, #1a2159 0%, #070a21 58%, #02030c 100%);
+  background: radial-gradient(circle at 50% 42%, #221b5c 0%, #0b0d29 55%, #040410 100%);
   overflow: hidden;
 }
 
+/* Lapisan 1: Kanvas Bintang, Bokeh Warna, Debu Kosmik & Meteor */
 #galaxyCanvas {
   position: absolute;
   inset: 0;
@@ -41,52 +43,71 @@ body {
   z-index: 1;
 }
 
-.nebula-layer {
+/* Lapisan 2: Nebula Galaksi Penuh Warna */
+.nebula-colorful {
   position: absolute;
-  inset: -18%;
+  inset: -22%;
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(circle at 22% 28%, rgba(124, 58, 237, 0.36), transparent 46%),
-    radial-gradient(circle at 78% 62%, rgba(14, 165, 233, 0.28), transparent 50%),
-    radial-gradient(circle at 52% 84%, rgba(236, 72, 153, 0.16), transparent 46%);
-  filter: blur(34px);
-  animation: nebulaFloat 18s ease-in-out infinite alternate;
+    radial-gradient(circle at 18% 24%, rgba(168, 85, 247, 0.36), transparent 44%),
+    radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.32), transparent 46%),
+    radial-gradient(circle at 74% 76%, rgba(236, 72, 153, 0.28), transparent 45%),
+    radial-gradient(circle at 28% 80%, rgba(99, 102, 241, 0.32), transparent 48%);
+  filter: blur(36px);
+  animation: nebulaShift 22s ease-in-out infinite alternate;
 }
 
-@keyframes nebulaFloat {
-  0% { transform: translate3d(-1.5%, -1.5%, 0) scale(1); }
-  100% { transform: translate3d(2%, 1.8%, 0) scale(1.06); }
-}
-
-.beat-pulse {
+/* Lapisan 3: Cahaya Bokeh Galaksi Melayang */
+.bokeh-layer {
   position: absolute;
-  inset: 0;
-  z-index: 3;
+  inset: -10%;
+  z-index: 2;
   pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(103, 232, 249, 0.24),
-    rgba(168, 85, 247, 0.15) 55%,
-    transparent 82%
-  );
-  transition: opacity 0.2s ease-out;
+  background:
+    radial-gradient(140px 140px at 15% 35%, rgba(103, 232, 249, 0.14), transparent 70%),
+    radial-gradient(180px 180px at 85% 42%, rgba(244, 114, 182, 0.14), transparent 72%),
+    radial-gradient(160px 160px at 65% 18%, rgba(192, 132, 252, 0.16), transparent 70%),
+    radial-gradient(200px 200px at 35% 75%, rgba(129, 140, 248, 0.14), transparent 72%);
+  filter: blur(14px);
+  animation: bokehFloat 16s ease-in-out infinite alternate;
 }
 
-.beat-pulse.active {
-  opacity: 1;
+@keyframes nebulaShift {
+  0% { transform: translate3d(-2%, -1.5%, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(2%, 1.5%, 0) scale(1.06) rotate(1.5deg); }
+  100% { transform: translate3d(-1.5%, 2%, 0) scale(1.03) rotate(-1.5deg); }
+}
+
+@keyframes bokehFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(18px, -14px, 0) scale(1.05); }
 }
 
 .vignette-layer {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 3;
   pointer-events: none;
-  background: radial-gradient(circle at center, transparent 45%, rgba(2, 3, 12, 0.78) 100%);
+  background: radial-gradient(circle at center, transparent 48%, rgba(2, 3, 12, 0.72) 100%);
 }
 
-/* HUD Atas */
+.scanline-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.11;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* HUD Atas (Tetap Stabil) */
 .hud-top {
   position: absolute;
   top: 14px;
@@ -101,7 +122,7 @@ body {
 .hud-btn {
   background: rgba(17, 22, 58, 0.84);
   color: #f0f9ff;
-  border: 1px solid rgba(103, 232, 249, 0.48);
+  border: 1px solid rgba(103, 232, 249, 0.45);
   border-radius: 999px;
   padding: 6px 14px;
   font-family: inherit;
@@ -113,12 +134,12 @@ body {
 
 .hud-btn:hover {
   transform: translateY(-1px);
-  background: rgba(55, 48, 163, 0.92);
-  box-shadow: 0 0 18px rgba(103, 232, 249, 0.38);
+  background: rgba(55, 48, 163, 0.9);
+  box-shadow: 0 0 16px rgba(103, 232, 249, 0.35);
 }
 
 .hud-btn.ghost {
-  border-color: rgba(165, 180, 252, 0.3);
+  border-color: rgba(165, 180, 252, 0.28);
   color: #c7d2fe;
 }
 
@@ -127,12 +148,12 @@ body {
   font-size: 11.5px;
   color: var(--cyan);
   background: rgba(9, 13, 34, 0.8);
-  border: 1px solid rgba(103, 232, 249, 0.3);
+  border: 1px solid rgba(103, 232, 249, 0.28);
   padding: 4px 10px;
   border-radius: 999px;
 }
 
-/* Kamera Zoom & Pan */
+/* Panggung Kamera */
 .camera-viewport {
   position: relative;
   z-index: 10;
@@ -145,34 +166,20 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 74px 40px 92px;
+  padding: 74px 40px 96px;
   transform-origin: 0% 0%;
   will-change: transform;
 }
 
-/* Efek Getar Lebih Jelas & Berasa (Dipisah di wrapper/animasi khusus agar tidak menabrak transform) */
-.camera-rig.shake-beat {
-  animation: beatShake 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Getar Halus & Selektif (Tidak Seperti Gempa Terus-Menerus) */
+.camera-rig.gentle-pulse {
+  animation: gentlePulse 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.camera-rig.shake-key {
-  animation: keyShake 0.14s ease-out both;
-}
-
-@keyframes beatShake {
+@keyframes gentlePulse {
   0% { translate: 0 0; }
-  14% { translate: -11px 6px; }
-  28% { translate: 11px -6px; }
-  44% { translate: -9px -4px; }
-  62% { translate: 7px 4px; }
-  80% { translate: -4px 2px; }
-  100% { translate: 0 0; }
-}
-
-@keyframes keyShake {
-  0% { translate: 0 0; }
-  35% { translate: -3.5px 2px; }
-  70% { translate: 3px -1.5px; }
+  30% { translate: -3.5px 2px; }
+  65% { translate: 3px -1.5px; }
   100% { translate: 0 0; }
 }
 
@@ -188,18 +195,18 @@ body {
   gap: 8px;
   padding: 7px 14px;
   border-radius: 9px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.56), rgba(14, 165, 233, 0.32));
-  border: 1px solid rgba(167, 139, 250, 0.55);
-  box-shadow: 0 8px 26px rgba(99, 102, 241, 0.36), 0 0 18px rgba(103, 232, 249, 0.18);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.52), rgba(236, 72, 153, 0.26));
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
   font-size: 13px;
 }
 
-.planet-icon {
+.star-icon {
   color: var(--cyan);
   font-size: 12px;
 }
 
-.tab-x {
+.tab-close {
   opacity: 0.65;
 }
 
@@ -227,18 +234,17 @@ body {
   font-size: 23px;
   line-height: 1.4;
   white-space: nowrap;
-  transition: filter 0.45s ease, opacity 0.45s ease;
+  transition: filter 0.42s ease, opacity 0.42s ease;
 }
 
 .line-row.dimmed {
-  filter: blur(2.6px);
-  opacity: 0.26;
+  filter: blur(2.8px);
+  opacity: 0.28;
 }
 
 .line-row.active {
   filter: blur(0px);
   opacity: 1;
-  text-shadow: 0 0 20px rgba(103, 232, 249, 0.22);
 }
 
 .line-num {
@@ -255,11 +261,11 @@ body {
   align-items: center;
 }
 
-/* Warna Token */
-.tok-comment { color: #a5b4fc; font-style: italic; }
+/* Token Warna */
+.tok-comment { color: #c4b5fd; font-style: italic; }
 .tok-fn { color: #7dd3fc; }
 .tok-str { color: #fde047; }
-.tok-kw { color: #e879f9; }
+.tok-kw { color: #f472b6; }
 .tok-punct { color: #e2e8f0; }
 
 /* Lingkaran Tulisan Tangan */
@@ -283,11 +289,11 @@ body {
 .oval-svg path {
   fill: none;
   stroke: #ffffff;
-  stroke-width: 2.4;
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-dasharray: 240;
   stroke-dashoffset: 240;
-  filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.95));
+  filter: drop-shadow(0 0 7px rgba(103, 232, 249, 0.9));
   animation: drawOval 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -308,9 +314,9 @@ body {
   height: 25px;
   margin-left: 2px;
   background: var(--cursor);
-  box-shadow: 0 0 14px var(--cursor), 0 0 26px rgba(254, 240, 138, 0.78);
+  box-shadow: 0 0 12px var(--cursor), 0 0 22px rgba(254, 240, 138, 0.65);
   border-radius: 2px;
-  animation: blink 0.68s steps(1) infinite;
+  animation: blink 0.7s steps(1) infinite;
 }
 
 @keyframes blink {
@@ -325,11 +331,11 @@ body {
   top: 0;
   z-index: 25;
   min-width: 155px;
-  background: rgba(16, 20, 52, 0.96);
-  border: 1px solid rgba(125, 211, 252, 0.55);
+  background: rgba(16, 20, 54, 0.95);
+  border: 1px solid rgba(125, 211, 252, 0.5);
   border-radius: 9px;
   padding: 5px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.74), 0 0 22px rgba(129, 140, 248, 0.36);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.72), 0 0 18px rgba(129, 140, 248, 0.32);
   pointer-events: none;
   transition: opacity 0.2s ease;
 }
@@ -349,7 +355,7 @@ body {
 }
 
 .ac-row.active {
-  background: linear-gradient(90deg, rgba(139, 92, 246, 0.45), rgba(34, 211, 238, 0.25));
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.44), rgba(236, 72, 153, 0.22));
   color: #ffffff;
 }
 
@@ -357,26 +363,26 @@ body {
   font-size: 10.5px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(103, 232, 249, 0.18);
+  background: rgba(103, 232, 249, 0.16);
   color: var(--cyan);
 }
 
-/* Console Bar Bawah */
+/* Console / Status Bar Bawah (Diam & Rapi, Tidak Pernah Getar) */
 .status-bar {
-  position: absolute;
+  position: fixed;
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
   width: min(92vw, 880px);
-  z-index: 35;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 15px;
   border-radius: 13px;
-  background: rgba(13, 17, 44, 0.82);
-  border: 1px solid rgba(129, 140, 248, 0.32);
+  background: rgba(14, 18, 48, 0.84);
+  border: 1px solid rgba(168, 85, 247, 0.36);
   backdrop-filter: blur(14px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
 }
@@ -413,5 +419,5 @@ body {
   font-size: 12px;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
 }
