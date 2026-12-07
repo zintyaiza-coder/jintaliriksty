@@ -7,45 +7,52 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="app" class="portrait-stage">
-    <!-- Kanvas Galaksi, Bintang, Meteor & Gelombang Beat -->
+  <div id="app" class="fullscreen-stage">
+    <!-- Latar Galaksi Penuh Layar -->
     <canvas id="galaxyCanvas"></canvas>
     <div class="nebula-layer"></div>
+    <div class="aurora-ribbon"></div>
     <div class="warp-flash" id="warpFlash"></div>
     <div class="vignette-layer"></div>
     <div class="scanline-layer"></div>
 
-    <!-- Audio & Kontrol -->
+    <!-- Audio -->
     <audio id="bgMusic" src="lagu1.mp3" preload="auto"></audio>
-    <div class="hud-top">
+
+    <!-- Kontrol Atas Minimalis -->
+    <div class="hud-top" id="hudTop">
       <button id="playBtn" class="hud-btn" type="button">▶ Putar lagu1.mp3</button>
       <button id="restartBtn" class="hud-btn ghost" type="button">↻ Ulang</button>
       <span id="timeBadge" class="hud-badge">00:00</span>
     </div>
 
-    <!-- Kamera Otomatis (Pan, Zoom, Tilt, Shake) -->
-    <div id="cameraRig" class="camera-rig">
-      <div class="editor-window">
-        <div class="tab-bar">
-          <div class="tab-pill">
-            <span class="planet-core"></span>
-            <span class="file-name">galaxy_somebody_to_you.js</span>
-            <span class="tab-close">×</span>
-          </div>
-        </div>
-
-        <div id="codeViewport" class="code-viewport">
-          <div id="linesContainer" class="lines-container"></div>
-
-          <!-- Autocomplete Popup -->
-          <div id="autocompleteBox" class="autocomplete-box hidden">
-            <div class="ac-item active">
-              <span class="ac-tag">ab</span>
-              <span id="acPrimary">"cant"</span>
+    <!-- Panggung Kamera 3D (Mengikuti Kursor & Baris Aktif Secara Halus) -->
+    <div class="camera-perspective">
+      <div id="cameraRig" class="camera-rig">
+        <div class="editor-shell">
+          <!-- Tab Bar -->
+          <div class="tab-bar">
+            <div class="tab-pill">
+              <span class="planet-core"></span>
+              <span class="file-name">somebody_to_you.galaxy.js</span>
+              <span class="tab-close">×</span>
             </div>
-            <div class="ac-item">
-              <span class="ac-tag">ab</span>
-              <span id="acSecondary">"can't"</span>
+          </div>
+
+          <!-- Area Kode Lirik -->
+          <div id="codeViewport" class="code-viewport">
+            <div id="linesContainer" class="lines-container"></div>
+
+            <!-- Autocomplete Popup (Menempel Dinamis di Dekat Kursor) -->
+            <div id="autocompleteBox" class="autocomplete-box hidden">
+              <div class="ac-item active">
+                <span class="ac-tag">ab</span>
+                <span id="acPrimary">"cant"</span>
+              </div>
+              <div class="ac-item">
+                <span class="ac-tag">ab</span>
+                <span id="acSecondary">"can't"</span>
+              </div>
             </div>
           </div>
         </div>
