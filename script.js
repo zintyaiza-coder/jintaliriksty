@@ -1,5 +1,5 @@
 // ==========================================
-// 1. GALAKSI, BINTANG, METEOR & BEAT PULSE
+// 1. GALAKSI PENUH LAYAR, BINTANG, METEOR & BEAT
 // ==========================================
 const canvas = document.getElementById("galaxyCanvas");
 const ctx = canvas.getContext("2d");
@@ -19,16 +19,16 @@ function resizeCanvas() {
 
 function initGalaxy() {
   resizeCanvas();
-  const count = Math.floor((width * height) / 3400);
-  stars = Array.from({ length: Math.max(95, count) }, () => ({
+  const count = Math.floor((width * height) / 4800);
+  stars = Array.from({ length: Math.max(130, count) }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
-    r: Math.random() * 2 + 0.45,
-    speedY: Math.random() * 0.28 + 0.06,
+    r: Math.random() * 2.1 + 0.45,
+    speedY: Math.random() * 0.24 + 0.05,
     phase: Math.random() * Math.PI * 2,
-    speedTwinkle: Math.random() * 0.045 + 0.015,
+    speedTwinkle: Math.random() * 0.04 + 0.015,
     hue: [190, 220, 265, 310, 175][Math.floor(Math.random() * 5)],
-    sparkle: Math.random() > 0.84
+    sparkle: Math.random() > 0.85
   }));
 }
 
@@ -36,10 +36,10 @@ function spawnMeteor() {
   meteors.push({
     x: Math.random() * width * 0.85,
     y: Math.random() * height * 0.35,
-    vx: 4.5 + Math.random() * 3.8,
-    vy: 2.5 + Math.random() * 2.4,
+    vx: 5 + Math.random() * 4.2,
+    vy: 2.6 + Math.random() * 2.5,
     alpha: 1,
-    fade: 0.022 + Math.random() * 0.014
+    fade: 0.02 + Math.random() * 0.014
   });
 }
 
@@ -67,18 +67,17 @@ function triggerBeatPulse(intensity = 0.7) {
 function renderGalaxy() {
   ctx.clearRect(0, 0, width, height);
 
-  // Pusaran cahaya galaksi di tengah
   const cx = width * 0.5;
   const cy = height * 0.45;
-  const grad = ctx.createRadialGradient(cx, cy, 15, cx, cy, Math.max(width, height) * 0.65);
-  grad.addColorStop(0, `rgba(139, 92, 246, ${0.14 + beatEnergy * 0.14})`);
-  grad.addColorStop(0.5, `rgba(34, 211, 238, ${0.07 + beatEnergy * 0.08})`);
-  grad.addColorStop(1, "rgba(4, 5, 16, 0)");
+  const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(width, height) * 0.6);
+  grad.addColorStop(0, `rgba(139, 92, 246, ${0.13 + beatEnergy * 0.13})`);
+  grad.addColorStop(0.5, `rgba(34, 211, 238, ${0.06 + beatEnergy * 0.07})`);
+  grad.addColorStop(1, "rgba(3, 4, 13, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
   for (const s of stars) {
-    s.y += s.speedY * (1 + beatEnergy * 1.6);
+    s.y += s.speedY * (1 + beatEnergy * 1.5);
     if (s.y > height + 12) {
       s.y = -12;
       s.x = Math.random() * width;
@@ -96,7 +95,7 @@ function renderGalaxy() {
     }
   }
 
-  if (Math.random() < 0.013) {
+  if (Math.random() < 0.015) {
     spawnMeteor();
   }
 
@@ -133,24 +132,25 @@ initGalaxy();
 renderGalaxy();
 
 // ==========================================
-// 2. LIRIK & TEMPO SINKRON VIDEO REFERENSI
+// 2. NASKAH LIRIK RAPI (PROPORSIONAL & TIDAK TERPOTONG)
 // ==========================================
 const LYRIC_STEPS = [
   {
     time: 0.9,
-    typingSpeed: 46,
+    typingSpeed: 44,
     text: "// Look at me now, I'm falling",
     tokens: [{ type: "comment", value: "// Look at me now, I'm falling" }],
     rings: ["me"],
     wavies: [],
     shake: "light",
-    cam: { scale: 1.05, x: -4, y: 10, rotate: -0.5 },
+    zoom: 1.04,
+    tilt: { rx: 2.2, ry: -3.2, rz: -0.45 },
     status: 'status: "falling" // look.at(me, now)',
     ac: ['"me"', '"now"']
   },
   {
     time: 3.6,
-    typingSpeed: 40,
+    typingSpeed: 38,
     text: "i.cant(even.talk()), still.stuttering();",
     tokens: [
       { type: "fn", value: "i.cant" },
@@ -163,13 +163,14 @@ const LYRIC_STEPS = [
     rings: [],
     wavies: ["still.stuttering"],
     shake: "light",
-    cam: { scale: 1.1, x: 10, y: -16, rotate: 0.7 },
+    zoom: 1.07,
+    tilt: { rx: 1.5, ry: 3.4, rz: 0.5 },
     status: "speech.stutter = true // cant.even(talk)",
     ac: ['"cant"', '"can\'t"']
   },
   {
     time: 6.8,
-    typingSpeed: 42,
+    typingSpeed: 40,
     text: 'this.ground.im("on", it.keeps.shaking());',
     tokens: [
       { type: "kw", value: "this" },
@@ -184,13 +185,14 @@ const LYRIC_STEPS = [
     rings: ["ground"],
     wavies: [],
     shake: "heavy",
-    cam: { scale: 1.13, x: -12, y: -44, rotate: -0.9 },
+    zoom: 1.09,
+    tilt: { rx: -1.8, ry: -3.0, rz: -0.6 },
     status: 'ground.shake("on") // keeps.shaking()',
     ac: ['"on"', '"shaking"']
   },
   {
     time: 9.2,
-    typingSpeed: 45,
+    typingSpeed: 44,
     text: '["oh", "oh", "oh"].now();',
     tokens: [
       { type: "punct", value: "[" },
@@ -206,20 +208,35 @@ const LYRIC_STEPS = [
     rings: [],
     wavies: [],
     shake: "heavy",
-    cam: { scale: 1.15, x: 8, y: -74, rotate: 0.8 },
+    zoom: 1.11,
+    tilt: { rx: 2.0, ry: 2.8, rz: 0.55 },
     status: "> oh(); oh(); oh(); -> now()",
     ac: ['"oh"', '"now"']
   },
   {
     time: 11.8,
-    typingSpeed: 34,
-    text: 'all.I.wanna.be("yeah"); all.I.ever.wanna.be("yeah", "yeah");',
+    typingSpeed: 36,
+    text: 'all.I.wanna.be("yeah");',
     tokens: [
       { type: "fn", value: "all.I.wanna." },
       { type: "kw", value: "be" },
       { type: "punct", value: "(" },
       { type: "str", value: '"yeah"' },
-      { type: "punct", value: "); " },
+      { type: "punct", value: ");" }
+    ],
+    rings: ["be", "yeah"],
+    wavies: [],
+    shake: "heavy",
+    zoom: 1.12,
+    tilt: { rx: -2.0, ry: -3.5, rz: -0.7 },
+    status: 'wish.set("somebody to you") // chorus',
+    ac: ['"yeah"', '"wanna.be"']
+  },
+  {
+    time: 13.4,
+    typingSpeed: 36,
+    text: 'all.I.ever.wanna.be("yeah", "yeah");',
+    tokens: [
       { type: "fn", value: "all.I.ever.wanna." },
       { type: "kw", value: "be" },
       { type: "punct", value: "(" },
@@ -228,16 +245,17 @@ const LYRIC_STEPS = [
       { type: "str", value: '"yeah"' },
       { type: "punct", value: ");" }
     ],
-    rings: ["be", "yeah"],
+    rings: ["be"],
     wavies: [],
     shake: "heavy",
-    cam: { scale: 1.16, x: -14, y: -108, rotate: -1.1 },
-    status: 'wish.set("somebody to you") // chorus',
-    ac: ['"yeah"', '"wanna.be"']
+    zoom: 1.13,
+    tilt: { rx: 1.8, ry: 3.6, rz: 0.65 },
+    status: 'wish.confirm("yeah", "yeah") // chorus',
+    ac: ['"yeah"', '"ever"']
   },
   {
     time: 15.3,
-    typingSpeed: 42,
+    typingSpeed: 40,
     text: 'is.somebody.to("you");',
     tokens: [
       { type: "fn", value: "is.somebody.to" },
@@ -248,37 +266,40 @@ const LYRIC_STEPS = [
     rings: ["you"],
     wavies: [],
     shake: "heavy",
-    cam: { scale: 1.18, x: 12, y: -138, rotate: 1.0 },
+    zoom: 1.15,
+    tilt: { rx: -1.5, ry: -2.8, rz: -0.5 },
     status: "> is(somebody).to(you) // ?",
-    ac: ['"somebody"', '"somebody()"']
+    ac: ['"somebody"', '"you"']
   },
   {
     time: 17.2,
-    typingSpeed: 35,
-    text: "// All I wanna be, yeah, all I ever wanna be, yeah, yeah",
-    tokens: [{ type: "comment", value: "// All I wanna be, yeah, all I ever wanna be, yeah, yeah" }],
+    typingSpeed: 34,
+    text: "// All I wanna be, yeah, all I ever wanna be",
+    tokens: [{ type: "comment", value: "// All I wanna be, yeah, all I ever wanna be" }],
     rings: ["be", "yeah"],
     wavies: [],
     shake: "heavy",
-    cam: { scale: 1.14, x: -10, y: -172, rotate: -0.8 },
-    status: "> repeat: all.I.wanna.be // yeah, yeah",
-    ac: ['"yeah"', '"ever"']
+    zoom: 1.1,
+    tilt: { rx: 2.1, ry: 3.1, rz: 0.5 },
+    status: "> repeat: all.I.wanna.be // yeah",
+    ac: ['"yeah"', '"wanna"']
   },
   {
-    time: 20.8,
-    typingSpeed: 42,
-    text: "// Is somebody to you",
-    tokens: [{ type: "comment", value: "// Is somebody to you" }],
+    time: 19.6,
+    typingSpeed: 38,
+    text: '// yeah, yeah — is somebody to "you"',
+    tokens: [{ type: "comment", value: '// yeah, yeah — is somebody to "you"' }],
     rings: ["you"],
     wavies: [],
     shake: "heavy",
-    cam: { scale: 1.17, x: 9, y: -206, rotate: 0.9 },
+    zoom: 1.14,
+    tilt: { rx: -1.9, ry: -3.2, rz: -0.6 },
     status: "> is(somebody).to(you) // hope++",
     ac: ['"you"', '"somebody"']
   },
   {
     time: 23.0,
-    typingSpeed: 40,
+    typingSpeed: 38,
     text: '"everybody".tryna.be(a.billionaire);',
     tokens: [
       { type: "str", value: '"everybody"' },
@@ -291,13 +312,14 @@ const LYRIC_STEPS = [
     rings: [],
     wavies: ["billionaire"],
     shake: "light",
-    cam: { scale: 1.12, x: -12, y: -242, rotate: -0.7 },
+    zoom: 1.08,
+    tilt: { rx: 1.6, ry: 3.0, rz: 0.45 },
     status: "> everybody.tryna(be: billionaire)",
     ac: ['"billionaire"', '"everybody"']
   },
   {
     time: 25.8,
-    typingSpeed: 36,
+    typingSpeed: 34,
     text: 'but(every.time, I.look(at(you), I.just("dont", care)));',
     tokens: [
       { type: "kw", value: "but" },
@@ -320,21 +342,36 @@ const LYRIC_STEPS = [
     rings: ["you"],
     wavies: ["care"],
     shake: "light",
-    cam: { scale: 1.15, x: 11, y: -278, rotate: 0.8 },
+    zoom: 1.1,
+    tilt: { rx: -1.7, ry: -2.9, rz: -0.5 },
     status: "> look(you) -> care = 0 // just dont",
     ac: ['"dont"', '"don\'t"']
   },
   {
     time: 28.4,
-    typingSpeed: 34,
-    text: 'cuz all.I.wanna.be("yeah"); all.I.ever.wanna.be("yeah", "yeah");',
+    typingSpeed: 35,
+    text: 'cuz all.I.wanna.be("yeah");',
     tokens: [
       { type: "kw", value: "cuz " },
       { type: "fn", value: "all.I.wanna." },
       { type: "kw", value: "be" },
       { type: "punct", value: "(" },
       { type: "str", value: '"yeah"' },
-      { type: "punct", value: "); " },
+      { type: "punct", value: ");" }
+    ],
+    rings: ["be"],
+    wavies: [],
+    shake: "heavy",
+    zoom: 1.12,
+    tilt: { rx: 2.0, ry: 3.3, rz: 0.6 },
+    status: "> all.I.wanna.be -> yeah",
+    ac: ['"yeah"', '"wanna"']
+  },
+  {
+    time: 30.1,
+    typingSpeed: 35,
+    text: 'all.I.ever.wanna.be("yeah", "yeah");',
+    tokens: [
       { type: "fn", value: "all.I.ever.wanna." },
       { type: "kw", value: "be" },
       { type: "punct", value: "(" },
@@ -346,9 +383,10 @@ const LYRIC_STEPS = [
     rings: ["be"],
     wavies: [],
     shake: "heavy",
-    cam: { scale: 1.18, x: -13, y: -314, rotate: -1.0 },
-    status: "> all.I.wanna.be -> yeah, yeah",
-    ac: ['"yeah"', '"wanna"']
+    zoom: 1.14,
+    tilt: { rx: -1.8, ry: -3.4, rz: -0.6 },
+    status: "> all.I.ever.wanna.be -> yeah, yeah",
+    ac: ['"yeah"', '"ever"']
   },
   {
     time: 31.8,
@@ -363,13 +401,15 @@ const LYRIC_STEPS = [
     rings: ["you"],
     wavies: [],
     shake: "heavy",
-    cam: { scale: 1.2, x: 6, y: -348, rotate: 0.6 },
+    zoom: 1.16,
+    tilt: { rx: 1.4, ry: 2.4, rz: 0.4 },
     status: "> somebody.to(you) = true // you!",
     ac: ['"you"', '"somebody"']
   }
 ];
 
 const linesContainer = document.getElementById("linesContainer");
+const codeViewport = document.getElementById("codeViewport");
 const cameraRig = document.getElementById("cameraRig");
 const statusText = document.getElementById("statusText");
 const stepBadge = document.getElementById("stepBadge");
@@ -388,15 +428,19 @@ let clockSec = 0;
 let isPlaying = false;
 let lastFrame = performance.now();
 
+// Variabel Kamera Spring-Smoothing (Mengikuti Kursor & Baris Aktif Secara Halus)
+const camCurrent = { x: 0, y: 0, scale: 1, rx: 0, ry: 0, rz: 0, scrollY: 0 };
+const camTarget = { x: 0, y: 0, scale: 1, rx: 0, ry: 0, rz: 0, scrollY: 0 };
+
 function buildLines() {
   linesContainer.innerHTML = "";
   lineElements = LYRIC_STEPS.map((step, idx) => {
     const row = document.createElement("div");
-    row.className = "code-line inactive";
+    row.className = "code-line upcoming";
 
     const num = document.createElement("span");
     num.className = "line-num";
-    num.textContent = String(idx + 1);
+    num.textContent = String(idx + 1).padStart(2, "0");
 
     const content = document.createElement("div");
     content.className = "line-content";
@@ -425,7 +469,6 @@ function renderTextWithDecorations(chunkText, stepData, isComplete) {
   const rings = stepData.rings || [];
   const wavies = stepData.wavies || [];
 
-  // Pecah berdasarkan kata yang perlu diberi lingkaran atau wavy underline
   const specials = [...new Set([...rings, ...wavies])].filter(Boolean);
   if (!specials.length) {
     frag.appendChild(document.createTextNode(chunkText));
@@ -461,6 +504,40 @@ function renderTextWithDecorations(chunkText, stepData, isComplete) {
   return frag;
 }
 
+// Hitung target kamera berdasarkan posisi baris aktif + posisi kursor yang sedang mengetik
+function updateCameraTargetFromCursor(stepIndex, charCount, totalChars) {
+  const item = lineElements[stepIndex];
+  const stepData = LYRIC_STEPS[stepIndex];
+  if (!item || !stepData) return;
+
+  // 1. Posisikan baris aktif tepat di tengah vertikal viewport (TIDAK PERNAH BABLAS KE ATAS)
+  const vpHeight = codeViewport.clientHeight;
+  const rowCenter = item.row.offsetTop + item.row.offsetHeight / 2;
+  camTarget.scrollY = vpHeight * 0.44 - rowCenter;
+
+  // 2. Kamera pan horizontal mengikuti progres kursor secara lembut (kiri -> kanan)
+  const progress = totalChars > 0 ? charCount / totalChars : 0;
+  const cursorPanX = (0.5 - progress) * 70; // bergerak halus mengikuti arah ketikan
+  camTarget.x = cursorPanX;
+  camTarget.y = 0;
+
+  // 3. Zoom & 3D perspective tilt halus ala video referensi
+  camTarget.scale = stepData.zoom || 1.08;
+  camTarget.rx = stepData.tilt.rx;
+  camTarget.ry = stepData.tilt.ry + (progress - 0.5) * 2.2;
+  camTarget.rz = stepData.tilt.rz;
+
+  // 4. Posisikan kotak Autocomplete tepat di bawah kursor ketik (bukan diam di tengah)
+  const cursorEl = item.content.querySelector(".typing-cursor");
+  if (cursorEl && !autocompleteBox.classList.contains("hidden")) {
+    const vpRect = codeViewport.getBoundingClientRect();
+    const curRect = cursorEl.getBoundingClientRect();
+    const relX = Math.max(24, Math.min(vpRect.width - 190, curRect.left - vpRect.left));
+    const relY = Math.max(40, Math.min(vpRect.height - 80, curRect.bottom - vpRect.top + 8));
+    autocompleteBox.style.transform = `translate3d(${relX}px, ${relY}px, 0)`;
+  }
+}
+
 function renderLineChars(stepIndex, charCount) {
   const { content, step } = lineElements[stepIndex];
   content.innerHTML = "";
@@ -483,38 +560,8 @@ function renderLineChars(stepIndex, charCount) {
     cursor.className = "typing-cursor";
     content.appendChild(cursor);
   }
-}
 
-function applyStepVisuals(stepData, index) {
-  const { cam, shake, status, ac } = stepData;
-
-  cameraRig.style.transform = `scale(${cam.scale}) translate3d(${cam.x}px, ${cam.y}px, 0) rotate(${cam.rotate}deg)`;
-
-  const scrollY = -Math.max(0, index - 1) * 44;
-  linesContainer.style.transform = `translate3d(0, ${scrollY}px, 0)`;
-
-  cameraRig.classList.remove("shake-light", "shake-heavy");
-  void cameraRig.offsetWidth;
-
-  if (shake === "heavy") {
-    cameraRig.classList.add("shake-heavy");
-    triggerBeatPulse(0.95);
-  } else if (shake === "light") {
-    cameraRig.classList.add("shake-light");
-    triggerBeatPulse(0.5);
-  }
-
-  statusText.textContent = status;
-  stepBadge.textContent = String(index + 1);
-
-  if (ac && ac.length >= 2) {
-    acPrimary.textContent = ac[0];
-    acSecondary.textContent = ac[1];
-    autocompleteBox.classList.remove("hidden");
-    autocompleteBox.style.top = `${Math.min(260, 88 + index * 32)}px`;
-  } else {
-    autocompleteBox.classList.add("hidden");
-  }
+  updateCameraTargetFromCursor(stepIndex, charCount, step.text.length);
 }
 
 function activateStep(index) {
@@ -524,11 +571,33 @@ function activateStep(index) {
 
   lineElements.forEach((item, idx) => {
     item.row.classList.toggle("active", idx === index);
-    item.row.classList.toggle("inactive", idx !== index);
+    item.row.classList.toggle("past", idx < index);
+    item.row.classList.toggle("upcoming", idx > index);
   });
 
   const stepData = LYRIC_STEPS[index];
-  applyStepVisuals(stepData, index);
+
+  // Efek getar (shake) & pulse cahaya
+  cameraRig.classList.remove("shake-light", "shake-heavy");
+  void cameraRig.offsetWidth;
+  if (stepData.shake === "heavy") {
+    cameraRig.classList.add("shake-heavy");
+    triggerBeatPulse(0.95);
+  } else if (stepData.shake === "light") {
+    cameraRig.classList.add("shake-light");
+    triggerBeatPulse(0.5);
+  }
+
+  statusText.textContent = stepData.status;
+  stepBadge.textContent = String(index + 1);
+
+  if (stepData.ac && stepData.ac.length >= 2) {
+    acPrimary.textContent = stepData.ac[0];
+    acSecondary.textContent = stepData.ac[1];
+    autocompleteBox.classList.remove("hidden");
+  } else {
+    autocompleteBox.classList.add("hidden");
+  }
 
   let chars = 1;
   renderLineChars(index, chars);
@@ -538,7 +607,7 @@ function activateStep(index) {
     renderLineChars(index, chars);
 
     if (chars % 10 === 0) {
-      triggerBeatPulse(0.26);
+      triggerBeatPulse(0.24);
     }
 
     if (chars >= stepData.text.length) {
@@ -547,9 +616,9 @@ function activateStep(index) {
         if (currentStep === index) {
           autocompleteBox.classList.add("hidden");
         }
-      }, 750);
+      }, 650);
     }
-  }, stepData.typingSpeed || 40);
+  }, stepData.typingSpeed || 38);
 }
 
 function formatTime(sec) {
@@ -563,8 +632,6 @@ function resetAll() {
   clearInterval(typingTimer);
   currentStep = -1;
   clockSec = 0;
-  linesContainer.style.transform = "translate3d(0, 0, 0)";
-  cameraRig.style.transform = "scale(1) translate3d(0, 0, 0) rotate(0deg)";
   autocompleteBox.classList.add("hidden");
   buildLines();
   activateStep(0);
@@ -599,9 +666,28 @@ restartBtn.addEventListener("click", async () => {
   }
 });
 
+// Loop 60fps untuk Kamera Smooth Spring Tracking + Sinkronisasi Waktu
 function tick(now) {
-  const dt = (now - lastFrame) / 1000;
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
+
+  // Interpolasi kamera super halus (tidak patah/kepaksa)
+  const ease = 1 - Math.exp(-7.5 * dt);
+  camCurrent.x += (camTarget.x - camCurrent.x) * ease;
+  camCurrent.y += (camTarget.y - camCurrent.y) * ease;
+  camCurrent.scale += (camTarget.scale - camCurrent.scale) * ease;
+  camCurrent.rx += (camTarget.rx - camCurrent.rx) * ease;
+  camCurrent.ry += (camTarget.ry - camCurrent.ry) * ease;
+  camCurrent.rz += (camTarget.rz - camCurrent.rz) * ease;
+  camCurrent.scrollY += (camTarget.scrollY - camCurrent.scrollY) * (1 - Math.exp(-9 * dt));
+
+  linesContainer.style.transform = `translate3d(0, ${camCurrent.scrollY.toFixed(2)}px, 0)`;
+  cameraRig.style.transform =
+    `translate3d(${camCurrent.x.toFixed(2)}px, ${camCurrent.y.toFixed(2)}px, 0) ` +
+    `scale(${camCurrent.scale.toFixed(4)}) ` +
+    `rotateX(${camCurrent.rx.toFixed(2)}deg) ` +
+    `rotateY(${camCurrent.ry.toFixed(2)}deg) ` +
+    `rotateZ(${camCurrent.rz.toFixed(2)}deg)`;
 
   if (!audioEl.paused && audioEl.currentTime > 0) {
     clockSec = audioEl.currentTime;
