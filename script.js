@@ -1,17 +1,15 @@
 // ==========================================
-// 1. GALAKSI HD, BINTANG, METEOR & STARBURST
+// 1. BACKGROUND GALAKSI RAMAI & BERWARNA
 // ==========================================
 const canvas = document.getElementById("galaxyCanvas");
 const ctx = canvas.getContext("2d");
-const beatPulse = document.getElementById("beatPulse");
 
 let w = 0;
 let h = 0;
 let dpr = 1;
 let stars = [];
+let dustOrbs = [];
 let meteors = [];
-let bursts = [];
-let energy = 0;
 
 function resize() {
   const stage = document.getElementById("app");
@@ -23,18 +21,33 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function makeStars() {
+function makeGalaxyScene() {
   resize();
-  const total = Math.floor((w * h) / 4500);
-  stars = Array.from({ length: Math.max(140, total) }, () => ({
+
+  // Bintang berkelap-kelip & bintang bersilang (+)
+  const starCount = Math.floor((w * h) / 3600);
+  stars = Array.from({ length: Math.max(170, starCount) }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
-    r: Math.random() * 2.1 + 0.5,
-    vy: Math.random() * 0.24 + 0.05,
+    r: Math.random() * 2.2 + 0.5,
+    vy: Math.random() * 0.22 + 0.05,
+    vx: (Math.random() - 0.5) * 0.14,
     phase: Math.random() * Math.PI * 2,
     twinkle: Math.random() * 0.045 + 0.015,
-    hue: [190, 225, 265, 310, 175][Math.floor(Math.random() * 5)],
-    cross: Math.random() > 0.82
+    hue: [185, 215, 268, 318, 45][Math.floor(Math.random() * 5)],
+    cross: Math.random() > 0.78
+  }));
+
+  // Partikel bokeh & debu warna-warni galaksi agar tidak sepi
+  const orbCount = Math.floor((w * h) / 28000);
+  dustOrbs = Array.from({ length: Math.max(24, orbCount) }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: Math.random() * 14 + 5,
+    vx: (Math.random() - 0.5) * 0.28,
+    vy: (Math.random() - 0.5) * 0.22,
+    hue: [275, 195, 325, 235][Math.floor(Math.random() * 4)],
+    alpha: Math.random() * 0.14 + 0.05
   }));
 }
 
@@ -42,27 +55,11 @@ function makeMeteor() {
   meteors.push({
     x: Math.random() * w * 0.88,
     y: Math.random() * h * 0.35,
-    vx: 5.2 + Math.random() * 4.2,
-    vy: 2.7 + Math.random() * 2.5,
+    vx: 4.8 + Math.random() * 3.8,
+    vy: 2.5 + Math.random() * 2.2,
     alpha: 1,
-    fade: 0.019 + Math.random() * 0.012
+    fade: 0.018 + Math.random() * 0.012
   });
-}
-
-function spawnBurst(x, y, count = 14) {
-  for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-    const speed = 1.5 + Math.random() * 3.4;
-    bursts.push({
-      x,
-      y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      r: 1.7 + Math.random() * 2,
-      alpha: 1,
-      hue: [185, 265, 50, 315][i % 4]
-    });
-  }
 }
 
 function drawCross(x, y, size, alpha, hue) {
@@ -80,41 +77,52 @@ function drawCross(x, y, size, alpha, hue) {
   ctx.restore();
 }
 
-function hitBeat(power = 0.8) {
-  energy = Math.max(energy, power);
-  beatPulse.classList.add("active");
-  setTimeout(() => beatPulse.classList.remove("active"), 200);
-}
-
 function loopGalaxy() {
   ctx.clearRect(0, 0, w, h);
 
-  const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 18, w * 0.5, h * 0.45, Math.max(w, h) * 0.62);
-  grad.addColorStop(0, `rgba(139, 92, 246, ${0.16 + energy * 0.16})`);
-  grad.addColorStop(0.5, `rgba(34, 211, 238, ${0.08 + energy * 0.09})`);
-  grad.addColorStop(1, "rgba(3, 5, 18, 0)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
+  // Bokeh warna lembut di latar galaksi
+  for (const o of dustOrbs) {
+    o.x += o.vx;
+    o.y += o.vy;
+    if (o.x < -30) o.x = w + 30;
+    if (o.x > w + 30) o.x = -30;
+    if (o.y < -30) o.y = h + 30;
+    if (o.y > h + 30) o.y = -30;
 
+    const g = ctx.createRadialGradient(o.x, o.y, 1, o.x, o.y, o.r);
+    g.addColorStop(0, `hsla(${o.hue}, 90%, 72%, ${o.alpha})`);
+    g.addColorStop(1, `hsla(${o.hue}, 90%, 60%, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Bintang berkelap-kelip
   for (const s of stars) {
-    s.y += s.vy * (1 + energy * 1.6);
+    s.y += s.vy;
+    s.x += s.vx;
     if (s.y > h + 12) {
       s.y = -12;
       s.x = Math.random() * w;
     }
+    if (s.x < -12) s.x = w + 12;
+    if (s.x > w + 12) s.x = -12;
+
     s.phase += s.twinkle;
     const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
     if (s.cross) {
       drawCross(s.x, s.y, s.r * 1.4, a * 0.9, s.hue);
     } else {
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r * (1 + energy * 0.25), 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fillStyle = `hsla(${s.hue}, 94%, 86%, ${a})`;
       ctx.fill();
     }
   }
 
-  if (Math.random() < 0.018) makeMeteor();
+  // Bintang jatuh berkala
+  if (Math.random() < 0.016) makeMeteor();
 
   for (let i = meteors.length - 1; i >= 0; i--) {
     const m = meteors[i];
@@ -130,9 +138,9 @@ function loopGalaxy() {
     const tail = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 9, m.y - m.vy * 9);
     tail.addColorStop(0, "#ffffff");
     tail.addColorStop(0.45, "#67e8f9");
-    tail.addColorStop(1, "rgba(168, 85, 247, 0)");
+    tail.addColorStop(1, "rgba(236, 72, 153, 0)");
     ctx.strokeStyle = tail;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.moveTo(m.x, m.y);
     ctx.lineTo(m.x - m.vx * 9, m.y - m.vy * 9);
@@ -140,38 +148,16 @@ function loopGalaxy() {
     ctx.restore();
   }
 
-  for (let i = bursts.length - 1; i >= 0; i--) {
-    const b = bursts[i];
-    b.x += b.vx;
-    b.y += b.vy;
-    b.vx *= 0.96;
-    b.vy *= 0.96;
-    b.alpha -= 0.025;
-    if (b.alpha <= 0) {
-      bursts.splice(i, 1);
-      continue;
-    }
-    ctx.save();
-    ctx.globalAlpha = b.alpha;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.fillStyle = `hsla(${b.hue}, 95%, 82%, 1)`;
-    ctx.fill();
-    ctx.restore();
-  }
-
-  energy *= 0.9;
   requestAnimationFrame(loopGalaxy);
 }
 
-window.addEventListener("resize", makeStars);
-makeStars();
+window.addEventListener("resize", makeGalaxyScene);
+makeGalaxyScene();
 loopGalaxy();
 
 // ==========================================
-// 2. KALIBRASI WAKTU & TEMPO LIRIK (lagu1.mp3)
+// 2. LIRIK, TEMPO & KAMERA HALUS (TANPA GEMPA)
 // ==========================================
-// Ubah AUDIO_OFFSET (detik) kalau intro lagu1.mp3 punya jeda awal atau potongan berbeda
 const AUDIO_OFFSET = 0.0;
 
 const RAW_STEPS = [
@@ -182,9 +168,9 @@ const RAW_STEPS = [
     tokens: [{ type: "comment", value: "// Look at me now, I'm falling" }],
     ovals: ["me"],
     wavies: [],
-    heavyShake: false,
-    zoomStart: 1.45,
-    zoomEnd: 1.92,
+    pulse: false,
+    zoomStart: 1.42,
+    zoomEnd: 1.85,
     panTrack: 0.72,
     status: 'status: "falling" // look.at(me, now)',
     ac: ['"me"', '"now"']
@@ -203,9 +189,9 @@ const RAW_STEPS = [
     ],
     ovals: [],
     wavies: ["still.stuttering"],
-    heavyShake: true,
-    zoomStart: 1.55,
-    zoomEnd: 2.08,
+    pulse: false,
+    zoomStart: 1.5,
+    zoomEnd: 1.98,
     panTrack: 0.78,
     status: "speech.stutter = true // cant.even(talk)",
     ac: ['"cant"', '"can\'t"']
@@ -226,9 +212,9 @@ const RAW_STEPS = [
     ],
     ovals: ["ground"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.64,
-    zoomEnd: 2.16,
+    pulse: true,
+    zoomStart: 1.58,
+    zoomEnd: 2.06,
     panTrack: 0.8,
     status: 'ground.shake("on") // keeps.shaking()',
     ac: ['"on"', '"shaking"']
@@ -250,9 +236,9 @@ const RAW_STEPS = [
     ],
     ovals: [],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.54,
-    zoomEnd: 2.0,
+    pulse: false,
+    zoomStart: 1.5,
+    zoomEnd: 1.92,
     panTrack: 0.7,
     status: "> oh(); oh(); oh(); -> now()",
     ac: ['"oh"', '"now"']
@@ -270,9 +256,9 @@ const RAW_STEPS = [
     ],
     ovals: ["be", "yeah"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.65,
-    zoomEnd: 2.2,
+    pulse: true,
+    zoomStart: 1.6,
+    zoomEnd: 2.1,
     panTrack: 0.76,
     status: 'wish.set("somebody to you") // chorus',
     ac: ['"yeah"', '"wanna.be"']
@@ -292,9 +278,9 @@ const RAW_STEPS = [
     ],
     ovals: ["be"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.68,
-    zoomEnd: 2.24,
+    pulse: false,
+    zoomStart: 1.62,
+    zoomEnd: 2.14,
     panTrack: 0.8,
     status: 'wish.confirm("yeah", "yeah") // chorus',
     ac: ['"yeah"', '"ever"']
@@ -311,9 +297,9 @@ const RAW_STEPS = [
     ],
     ovals: ["you"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.7,
-    zoomEnd: 2.28,
+    pulse: true,
+    zoomStart: 1.64,
+    zoomEnd: 2.16,
     panTrack: 0.75,
     status: "> is(somebody).to(you) // ?",
     ac: ['"somebody"', '"you"']
@@ -325,9 +311,9 @@ const RAW_STEPS = [
     tokens: [{ type: "comment", value: "// All I wanna be, yeah, all I ever wanna be" }],
     ovals: ["be", "yeah"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.52,
-    zoomEnd: 2.04,
+    pulse: false,
+    zoomStart: 1.48,
+    zoomEnd: 1.96,
     panTrack: 0.8,
     status: "> repeat: all.I.wanna.be // yeah",
     ac: ['"yeah"', '"wanna"']
@@ -339,9 +325,9 @@ const RAW_STEPS = [
     tokens: [{ type: "comment", value: '// yeah, yeah — is somebody to "you"' }],
     ovals: ["you"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.6,
-    zoomEnd: 2.15,
+    pulse: false,
+    zoomStart: 1.56,
+    zoomEnd: 2.05,
     panTrack: 0.76,
     status: "> is(somebody).to(you) // hope++",
     ac: ['"you"', '"somebody"']
@@ -360,9 +346,9 @@ const RAW_STEPS = [
     ],
     ovals: [],
     wavies: ["billionaire"],
-    heavyShake: false,
-    zoomStart: 1.54,
-    zoomEnd: 2.08,
+    pulse: false,
+    zoomStart: 1.5,
+    zoomEnd: 1.98,
     panTrack: 0.78,
     status: "> everybody.tryna(be: billionaire)",
     ac: ['"billionaire"', '"everybody"']
@@ -391,9 +377,9 @@ const RAW_STEPS = [
     ],
     ovals: ["you"],
     wavies: ["care"],
-    heavyShake: true,
-    zoomStart: 1.58,
-    zoomEnd: 2.15,
+    pulse: false,
+    zoomStart: 1.54,
+    zoomEnd: 2.05,
     panTrack: 0.82,
     status: "> look(you) -> care = 0 // just dont",
     ac: ['"dont"', '"don\'t"']
@@ -412,9 +398,9 @@ const RAW_STEPS = [
     ],
     ovals: ["be"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.62,
-    zoomEnd: 2.18,
+    pulse: true,
+    zoomStart: 1.58,
+    zoomEnd: 2.08,
     panTrack: 0.75,
     status: "> all.I.wanna.be -> yeah",
     ac: ['"yeah"', '"wanna"']
@@ -434,9 +420,9 @@ const RAW_STEPS = [
     ],
     ovals: ["be"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.66,
-    zoomEnd: 2.22,
+    pulse: false,
+    zoomStart: 1.62,
+    zoomEnd: 2.12,
     panTrack: 0.8,
     status: "> all.I.ever.wanna.be -> yeah, yeah",
     ac: ['"yeah"', '"ever"']
@@ -453,9 +439,9 @@ const RAW_STEPS = [
     ],
     ovals: ["you"],
     wavies: [],
-    heavyShake: true,
-    zoomStart: 1.72,
-    zoomEnd: 2.3,
+    pulse: true,
+    zoomStart: 1.66,
+    zoomEnd: 2.18,
     panTrack: 0.72,
     status: "> somebody.to(you) = true // you!",
     ac: ['"you"', '"somebody"']
@@ -487,17 +473,13 @@ let clock = 0;
 let playing = false;
 let prevNow = performance.now();
 
-const cam = { x: 0, y: 0, scale: 1.5 };
-const goal = { x: 0, y: 0, scale: 1.5 };
+const cam = { x: 0, y: 0, scale: 1.45 };
+const goal = { x: 0, y: 0, scale: 1.45 };
 
-function triggerShake(type) {
-  cameraRig.classList.remove("shake-beat", "shake-key");
+function triggerGentlePulse() {
+  cameraRig.classList.remove("gentle-pulse");
   void cameraRig.offsetWidth;
-  if (type === "beat") {
-    cameraRig.classList.add("shake-beat");
-  } else {
-    cameraRig.classList.add("shake-key");
-  }
+  cameraRig.classList.add("gentle-pulse");
 }
 
 function buildRows() {
@@ -553,13 +535,7 @@ function decorateChunk(chunk, step, done) {
       wrap.className = "oval-wrap";
       wrap.textContent = part;
       if (isWavy) wrap.classList.add("wavy-err");
-      if (done) {
-        wrap.appendChild(makeOvalSvg());
-        const rect = wrap.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          spawnBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 14);
-        }
-      }
+      if (done) wrap.appendChild(makeOvalSvg());
       frag.appendChild(wrap);
     } else if (isWavy) {
       const wSpan = document.createElement("span");
@@ -597,6 +573,7 @@ function computeCameraGoal(stepIdx, charCount, totalLen) {
   goal.x = targetScreenX - focusX * zoom;
   goal.y = targetScreenY - rowCenterLocal * zoom;
 
+  // Popup autocomplete diletakkan stabil di bawah baris aktif agar tidak ikut bergetar
   if (!acBox.classList.contains("hidden")) {
     const popupX = Math.max(32, Math.min(stageW * 0.46, 36 + caretOffset));
     const popupY = stepIdx * rowHeight + 44;
@@ -630,7 +607,6 @@ function renderChars(stepIdx, count) {
   computeCameraGoal(stepIdx, count, step.text.length);
 }
 
-// Ritme ketikan selaras dengan durasi tiap baris dan aksen ketukan
 function getCharDelay(step, idx) {
   const len = Math.max(1, step.text.length);
   const ms = ((step.duration || 1.6) * 1000) / len;
@@ -651,8 +627,9 @@ function runStep(idx) {
   });
 
   const step = STEPS[idx];
-  triggerShake("beat");
-  hitBeat(step.heavyShake ? 1.0 : 0.65);
+  if (step.pulse) {
+    triggerGentlePulse();
+  }
 
   statusMsg.textContent = step.status;
   stepBadge.textContent = String(idx + 1);
@@ -672,11 +649,6 @@ function runStep(idx) {
     if (activeIdx !== idx) return;
     currentChars += 1;
     renderChars(idx, currentChars);
-
-    if (currentChars % 6 === 0) {
-      triggerShake("key");
-      hitBeat(0.32);
-    }
 
     if (currentChars < step.text.length) {
       typeTimeout = setTimeout(nextChar, getCharDelay(step, currentChars));
@@ -736,8 +708,8 @@ function tick(now) {
   const dt = Math.min(0.05, (now - prevNow) / 1000);
   prevNow = now;
 
-  // Glide halus berkelanjutan agar peralihan kamera mulus dan tidak patah
-  const smooth = 1 - Math.exp(-5.0 * dt);
+  // Glide halus berkelanjutan agar peralihan kamera mulus tanpa patah atau gempa
+  const smooth = 1 - Math.exp(-5.2 * dt);
   cam.x += (goal.x - cam.x) * smooth;
   cam.y += (goal.y - cam.y) * smooth;
   cam.scale += (goal.scale - cam.scale) * smooth;
